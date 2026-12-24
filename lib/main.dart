@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
+import 'package:yt_flutter_musicapi/yt_flutter_musicapi.dart';
+import 'package:yt_flutter_musicapi/models/searchModel.dart';
 
 void main()=>runApp(const SearchBarApp());
 
@@ -8,12 +11,27 @@ class SearchBarApp extends StatefulWidget {
   @override
   State<SearchBarApp> createState() => _SearchBarAppState();
 }
+
+ 
+ Future <dynamic> AsyncMemoizer() async{
+await YtFlutterMusicapi().initialize(
+  proxy:null,
+  country: 'US',
+  );
+
+  String input='Alan Walker Faded';
+  return await YtFlutterMusicapi().searchMusic(
+  query : input,
+  limit: 5  );
+}  
+/* Future<YTMusicResponse<List<SearchResult>>> */
+
 class _SearchBarAppState extends State<SearchBarApp>{
   bool isDark = false;
+  final _result = AsyncMemoizer();
   @override
   Widget build(BuildContext context){
   final ThemeData themeData = ThemeData(brightness: isDark? .dark : .light);
-
   return MaterialApp(
     theme: themeData,
     home: Scaffold(
@@ -49,10 +67,10 @@ class _SearchBarAppState extends State<SearchBarApp>{
 ],
 );
 },
-                   suggestionsBuilder: (BuildContext context, SearchController controller){ 
-
+              
+     suggestionsBuilder: (BuildContext context, SearchController controller){ 
 return List<ListTile>.generate(5,(int index){
-           final String item = 'item %index';
+           final String item = _result.toString();
            return ListTile(
              title : Text(item),
              onTap: (){

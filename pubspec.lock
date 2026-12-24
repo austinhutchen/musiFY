@@ -249,7 +249,7 @@ packages:
     source: hosted
     version: "1.1.2"
   yt_flutter_musicapi:
-    dependency: "direct dev"
+    dependency: "direct main"
     description:
       path: "."
       ref: main
