@@ -24,7 +24,7 @@ await YtFlutterMusicapi().initialize(
   query : input,
   limit: 5  );
 }  
-/* Future<YTMusicResponse<List<SearchResult>>> */
+/* Future<YTMusicResponse<List<SearchResult>>>  */
 
 class _SearchBarAppState extends State<SearchBarApp>{
   bool isDark = false;
