@@ -14,15 +14,27 @@ class SearchBarApp extends StatefulWidget {
 
  
  Future <YTMusicResponse<List<SearchResult>>> AsyncMemoizer() async{
-await YtFlutterMusicapi().initialize(
+ await YtFlutterMusicapi().initialize(
   proxy:null,
   country: 'US',
   );
-
-  String input='Alan Walker Faded';
-  return await YtFlutterMusicapi().searchMusic(
+  final String input='Alan Walker Faded';
+  final result= await YtFlutterMusicapi().searchMusic(
   query : input,
-  limit: 5  );
+  limit: 5,
+  audioQuality: AudioQuality.veryHigh,
+  thumbQuality: ThumbnailQuality.veryHigh,
+ );
+  await for (final song in YtFlutterMusicapi().streamSearchResults(
+  query: input,
+  limit: 5,
+  audioQuality: AudioQuality.veryHigh,
+  thumbQuality: ThumbnailQuality.veryHigh,
+)){
+print(song);
+}
+  return result;
+
 }  
 
 class _SearchBarAppState extends State<SearchBarApp>{
