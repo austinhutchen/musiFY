@@ -13,7 +13,7 @@ class SearchBarApp extends StatefulWidget {
 }
 
  
- Future <dynamic> AsyncMemoizer() async{
+ Future <YTMusicResponse<List<SearchResult>>> AsyncMemoizer() async{
 await YtFlutterMusicapi().initialize(
   proxy:null,
   country: 'US',
@@ -24,7 +24,6 @@ await YtFlutterMusicapi().initialize(
   query : input,
   limit: 5  );
 }  
-/* Future<YTMusicResponse<List<SearchResult>>>  */
 
 class _SearchBarAppState extends State<SearchBarApp>{
   bool isDark = false;
@@ -70,7 +69,8 @@ class _SearchBarAppState extends State<SearchBarApp>{
               
      suggestionsBuilder: (BuildContext context, SearchController controller){ 
 return List<ListTile>.generate(5,(int index){
-           final String item = _result.toString();
+           final String item = _result.toString()+index.toString();
+	   print(_result);
            return ListTile(
              title : Text(item),
              onTap: (){
