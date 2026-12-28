@@ -251,11 +251,10 @@ packages:
   yt_flutter_musicapi:
     dependency: "direct main"
     description:
-      path: "."
-      ref: main
-      resolved-ref: "7c87d2e78f587c0eae44f6d0da5e8763054bcc19"
-      url: "https://github.com/golanpiyush/yt_flutter_musicapi.git"
-    source: git
+      name: yt_flutter_musicapi
+      sha256: "303ec22151bd17307508c235b9f70f40e261c58ef3b7c275fb97c6facd6f0394"
+      url: "https://pub.dev"
+    source: hosted
     version: "3.4.4"
 sdks:
   dart: ">=3.13.2 <4.0.0"

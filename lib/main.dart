@@ -12,48 +12,56 @@ class SearchBarApp extends StatefulWidget {
   State<SearchBarApp> createState() => _SearchBarAppState();
 }
 
- 
- Future <YTMusicResponse<List<SearchResult>>> AsyncMemoizer() async{
- await YtFlutterMusicapi().initialize(
-  proxy:null,
-  country: 'US',
-  );
+
+ class _SearchBarAppState extends State<SearchBarApp>{
+  bool isDark = false;
+  YtFlutterMusicapi _api = new YtFlutterMusicapi();
+Future <YTMusicResponse<List<SearchResult>>> AsyncMemoizer() async{
+
   final String input='Alan Walker Faded';
-  final result= await YtFlutterMusicapi().searchMusic(
+  final result= await this._api.searchMusic(
   query : input,
   limit: 5,
   audioQuality: AudioQuality.veryHigh,
   thumbQuality: ThumbnailQuality.veryHigh,
  );
-  await for (final song in YtFlutterMusicapi().streamSearchResults(
+  await for (final song in this._api.streamSearchResults(
   query: input,
   limit: 5,
   audioQuality: AudioQuality.veryHigh,
   thumbQuality: ThumbnailQuality.veryHigh,
 )){
-print(song);
+print('${song.title}');
 }
   return result;
-
 }  
+initAPI()async{
+ await this._api.initialize(
+  proxy:null,
+  country: 'US',
+  );
+}
 
-class _SearchBarAppState extends State<SearchBarApp>{
-  bool isDark = false;
-  final _result = AsyncMemoizer();
+constructor(){
+
+print("init class");
+  }
+
+
   @override
   Widget build(BuildContext context){
   final ThemeData themeData = ThemeData(brightness: isDark? .dark : .light);
   return MaterialApp(
     theme: themeData,
     home: Scaffold(
-      appBar: AppBar( title: const Text ('Search Bar Sample')),
+      appBar: AppBar( title: const Text ('Song Search')),
       body: Padding(
-        padding: const .all(8.0),
+        padding: const .all(7.0),
 	child: SearchAnchor(
 	  builder: (BuildContext context, SearchController controller){
            return SearchBar(
              controller: controller,
-             padding: const WidgetStatePropertyAll<EdgeInsets>(EdgeInsets.symmetric(horizontal: 17.0),),
+             padding: const WidgetStatePropertyAll<EdgeInsets>(EdgeInsets.symmetric(horizontal: 18.0),),
 	     onTap:(){
              controller.openView();
 },
@@ -81,13 +89,14 @@ class _SearchBarAppState extends State<SearchBarApp>{
               
      suggestionsBuilder: (BuildContext context, SearchController controller){ 
 return List<ListTile>.generate(5,(int index){
-           final String item = _result.toString()+index.toString();
-	   print(_result);
+           final String item = AsyncMemoizer().toString()+index.toString();
+	   print(item);
            return ListTile(
              title : Text(item),
              onTap: (){
                setState((){
                  controller.closeView(item);
+                 
                 });
                },
               );
