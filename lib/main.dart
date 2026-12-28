@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'dart:async';
 import 'package:yt_flutter_musicapi/yt_flutter_musicapi.dart';
 import 'package:yt_flutter_musicapi/models/searchModel.dart';
+import 'package:flutter_audio_output/flutter_audio_output.dart';
+
 
 void main()=>runApp(const SearchBarApp());
 
@@ -11,6 +13,7 @@ class SearchBarApp extends StatefulWidget {
   @override
   State<SearchBarApp> createState() => _SearchBarAppState();
 }
+
 
 
  class _SearchBarAppState extends State<SearchBarApp>{
@@ -41,7 +44,19 @@ initAPI()async{
   country: 'US',
   );
 }
-
+  listen()async{
+ final currentOutput = await FlutterAudioOutput.getCurrentOutput();
+  print('Current Output: ${currentOutput.name} (${currentOutput.port})');
+  final availableDevices = await FlutterAudioOutput.getAvailableInputs();
+  for(final device in availableDevices){
+  print( 'Available: ${device.name} (${device.port})');
+  }
+  final success = await FlutterAudioOutput.changeToSpeaker();
+  if(success){
+  print('Successfully switched to speaker');
+  }
+  await FlutterAudioOutput.release();
+  }
 constructor(){
 
 print("init class");
@@ -51,6 +66,7 @@ print("init class");
   @override
   Widget build(BuildContext context){
   final ThemeData themeData = ThemeData(brightness: isDark? .dark : .light);
+  
   return MaterialApp(
     theme: themeData,
     home: Scaffold(

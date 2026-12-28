@@ -86,6 +86,14 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  flutter_audio_output:
+    dependency: "direct main"
+    description:
+      name: flutter_audio_output
+      sha256: fabc8fbbb91544dc35afad4c96bbd1fa2c258f181778f35d5d9326041d9a34e2
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.8"
   flutter_lints:
     dependency: "direct dev"
     description:
@@ -251,10 +259,11 @@ packages:
   yt_flutter_musicapi:
     dependency: "direct main"
     description:
-      name: yt_flutter_musicapi
-      sha256: "303ec22151bd17307508c235b9f70f40e261c58ef3b7c275fb97c6facd6f0394"
-      url: "https://pub.dev"
-    source: hosted
+      path: "."
+      ref: main
+      resolved-ref: "7c87d2e78f587c0eae44f6d0da5e8763054bcc19"
+      url: "https://github.com/golanpiyush/yt_flutter_musicapi.git"
+    source: git
     version: "3.4.4"
 sdks:
   dart: ">=3.13.2 <4.0.0"
