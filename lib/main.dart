@@ -19,23 +19,15 @@ class SearchBarApp extends StatefulWidget {
  class _SearchBarAppState extends State<SearchBarApp>{
   bool isDark = false;
   YtFlutterMusicapi _api = new YtFlutterMusicapi();
-Future <YTMusicResponse<List<SearchResult>>> AsyncMemoizer() async{
+Future <YTMusicResponse<List<SearchResult>>> GetSongList( String input) async{
 
-  final String input='Alan Walker Faded';
   final result= await this._api.searchMusic(
   query : input,
   limit: 5,
   audioQuality: AudioQuality.veryHigh,
   thumbQuality: ThumbnailQuality.veryHigh,
  );
-  await for (final song in this._api.streamSearchResults(
-  query: input,
-  limit: 5,
-  audioQuality: AudioQuality.veryHigh,
-  thumbQuality: ThumbnailQuality.veryHigh,
-)){
-print('${song.title}');
-}
+
   return result;
 }  
 initAPI()async{
@@ -105,7 +97,20 @@ print("init class");
               
      suggestionsBuilder: (BuildContext context, SearchController controller){ 
 return List<ListTile>.generate(5,(int index){
-           final String item = AsyncMemoizer().toString()+index.toString();
+
+           final dynamic result = GetSongList('Alan Walker Faded');
+	   final List<dynamic> Songs;
+	   if( result is Map<String, dynamic>){
+           Songs = result['data'] ?? result['result'] ?? [];
+	   }
+	   else if (result is List){
+           Songs = result;
+	   }
+	   else{
+           throw Exception('Unhandled response type : ${result.runtimeType}');
+	   }
+
+           final String item = Songs[index].title ;
 	   print(item);
            return ListTile(
              title : Text(item),
