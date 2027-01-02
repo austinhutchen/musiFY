@@ -18,27 +18,26 @@ class SearchBarApp extends StatefulWidget {
 
  class _SearchBarAppState extends State<SearchBarApp>{
   bool isDark = false;
+  YTMusicResponse<List<SearchResult>> GetSongList( String input) async{
   YtFlutterMusicapi _api = new YtFlutterMusicapi();
-Future <YTMusicResponse<List<SearchResult>>> GetSongList( String input) async{
-
-  final result= await this._api.searchMusic(
+ await _api.initialize(
+  proxy:null,
+  country: 'US',
+  );
+   return await (const  result in _api.searchMusic(
   query : input,
   limit: 5,
   audioQuality: AudioQuality.veryHigh,
   thumbQuality: ThumbnailQuality.veryHigh,
- );
+ ));
+  }  
 
-  return result;
-}  
-initAPI()async{
- await this._api.initialize(
-  proxy:null,
-  country: 'US',
-  );
-}
+  bool success = false;
+  final Future<YTMusicResponse<List<SearchResult>>> _result = new YTMusicResponse<List<SearchResult>>(success);
+
   listen()async{
  final currentOutput = await FlutterAudioOutput.getCurrentOutput();
-  print('Current Output: ${currentOutput.name} (${currentOutput.port})');
+  print('Current Output: ${currentOutput.name} ${currentOutput.port}');
   final availableDevices = await FlutterAudioOutput.getAvailableInputs();
   for(final device in availableDevices){
   print( 'Available: ${device.name} (${device.port})');
@@ -50,8 +49,8 @@ initAPI()async{
   await FlutterAudioOutput.release();
   }
 constructor(){
-
 print("init class");
+
   }
 
 
@@ -97,20 +96,19 @@ print("init class");
               
      suggestionsBuilder: (BuildContext context, SearchController controller){ 
 return List<ListTile>.generate(5,(int index){
-
-           final dynamic result = GetSongList('Alan Walker Faded');
+           this._result = GetSongList('Alan Walker Faded');
+           final String item;
 	   final List<dynamic> Songs;
-	   if( result is Map<String, dynamic>){
-           Songs = result['data'] ?? result['result'] ?? [];
+	   if( this._result is Map<String, dynamic>){
+           Songs = this._result.data ?? [];
+	   item = Songs[index].title;
 	   }
-	   else if (result is List){
-           Songs = result;
+	   else if (this._result is List){
+           item = this._result.toString(); 
 	   }
 	   else{
-           throw Exception('Unhandled response type : ${result.runtimeType}');
+           throw Exception('Unhandled response type : ${_result.runtimeType}');
 	   }
-
-           final String item = Songs[index].title ;
 	   print(item);
            return ListTile(
              title : Text(item),
