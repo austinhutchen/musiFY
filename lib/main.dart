@@ -15,16 +15,58 @@ class SearchBarApp extends StatefulWidget {
 }
 
 
-
  class _SearchBarAppState extends State<SearchBarApp>{
   bool isDark = false;
-  YTMusicResponse<List<SearchResult>> GetSongList( String input) async{
+
+  Map<String, dynamic> _castToStringDynamicMap(dynamic value) {
+    if (value == null) {
+      return <String, dynamic>{};
+    }
+
+    if (value is Map<String, dynamic>) {
+      // Already the correct type, but recursively cast nested values
+      return value.map((key, val) => MapEntry(key, _castDynamicValue(val)));
+    }
+
+    if (value is Map) {
+      // Convert to Map<String, dynamic> and recursively cast nested values
+      return value
+          .map((key, val) => MapEntry(key.toString(), _castDynamicValue(val)));
+    }
+
+    // If it's not a Map, return empty map (shouldn't happen in normal cases)
+    debugPrint('Warning: Expected Map but got ${value.runtimeType}: $value');
+    return <String, dynamic>{};
+  }
+
+  dynamic _castDynamicValue(dynamic value) {
+    if (value == null) {
+      return null;
+    }
+
+    if (value is List) {
+      // Recursively cast list items
+      return value.map((item) => _castDynamicValue(item)).toList();
+    }
+
+    if (value is Map) {
+      // Recursively cast map values
+      return value
+          .map((key, val) => MapEntry(key.toString(), _castDynamicValue(val)));
+    }
+
+    // For primitive types (String, int, double, bool), return as-is
+    return value;
+  }
+
+
+  Future<YTMusicResponse<List<SearchResult>>> GetSongList( String input) async{
   YtFlutterMusicapi _api = new YtFlutterMusicapi();
  await _api.initialize(
   proxy:null,
   country: 'US',
   );
-   return await (const  result in _api.searchMusic(
+   return await (const result in _api.searchMusic(
   query : input,
   limit: 5,
   audioQuality: AudioQuality.veryHigh,
@@ -33,7 +75,6 @@ class SearchBarApp extends StatefulWidget {
   }  
 
   bool success = false;
-  final Future<YTMusicResponse<List<SearchResult>>> _result = new YTMusicResponse<List<SearchResult>>(success);
 
   listen()async{
  final currentOutput = await FlutterAudioOutput.getCurrentOutput();
@@ -96,18 +137,15 @@ print("init class");
               
      suggestionsBuilder: (BuildContext context, SearchController controller){ 
 return List<ListTile>.generate(5,(int index){
-           this._result = GetSongList('Alan Walker Faded');
+           final dynamic _result = GetSongList('Alan Walker Faded');
            final String item;
 	   final List<dynamic> Songs;
-	   if( this._result is Map<String, dynamic>){
-           Songs = this._result.data ?? [];
+	   if( _result is Map<String, dynamic>){
+           Songs = _result.data ?? [];
 	   item = Songs[index].title;
 	   }
-	   else if (this._result is List){
-           item = this._result.toString(); 
-	   }
-	   else{
-           throw Exception('Unhandled response type : ${_result.runtimeType}');
+	   else {
+           item = (this._castToStringDynamicMap(_result))[index].title; 
 	   }
 	   print(item);
            return ListTile(
